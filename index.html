@@ -232,6 +232,8 @@ body{background:var(--bg);color:var(--ink)}
 .rn{font-size:13px;margin-top:6px;color:var(--acc);font-weight:600}
 .rn.vlv{color:var(--mute);font-weight:500}
 .opt .kbig{font-size:26px;line-height:1}
+@font-face{font-family:"Noto Sans JP";font-weight:500;font-display:swap;src:url(nsjp.woff2) format("woff2")}
+.kf.kj,.kj .kf,[data-a="kan"] .ai{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;font-weight:500}
 .rt .vk{font-size:26px;color:var(--ink);line-height:1.3}
 .rform{display:flex;gap:10px;margin-top:6px}
 .rform input{flex:1;min-width:0;height:58px;border-radius:18px;border:1.5px solid var(--line);background:var(--surf2);font:inherit;font-size:20px;font-weight:600;padding:0 16px;color:var(--ink);-webkit-appearance:none}
@@ -1242,8 +1244,8 @@ function renderKanji(){
   const cand=KANJI.filter(o=>o!==k).map(o=>({o,d:(o[1]===k[1]?0:10)+(t==="r"?Math.abs([...o[6]].length-[...k[6]].length):0)+Math.random()*3})).sort((a,b)=>a.d-b.d);
   const opts=[k],seen=new Set([t==="r"?k[6]:kMean(k)]);
   for(const{o}of cand){if(opts.length>=4)break;const key=t==="r"?o[6]:kMean(o);if(!seen.has(key)){seen.add(key);opts.push(o)}}
-  const q=t==="m"?`<div class="rk kf">${k[0]}</div>`:t==="k"?`<div class="vpl">${kMean(k)}</div>`:`<div class="rk kf">${k[5]}</div><div class="rn vlv">${kExM(k)}</div>`;
-  const lab=o=>t==="m"?`<span>${kMean(o)}</span>`:t==="k"?`<span class="kf kbig">${o[0]}</span>`:`<span class="kf">${o[6]}</span>`;
+  const q=t==="m"?`<div class="rk kf kj">${k[0]}</div>`:t==="k"?`<div class="vpl">${kMean(k)}</div>`:`<div class="rk kf kj">${k[5]}</div><div class="rn vlv">${kExM(k)}</div>`;
+  const lab=o=>t==="m"?`<span>${kMean(o)}</span>`:t==="k"?`<span class="kf kj kbig">${o[0]}</span>`:`<span class="kf kj">${o[6]}</span>`;
   app.innerHTML=`${topBar()}<div class="prog"><div class="lab"><span>${T("kT")}</span><span><b>${idx+1}</b> / ${queue.length}</span></div><div class="track"><i id="bar" style="width:${idx/queue.length*100}%"></i></div></div>
   <div class="stage"><div class="rcard" id="rc"><div class="nq">${T(t==="m"?"kQm":t==="k"?"kQk":"kQr")}</div>${q}<div class="rt" id="rt"></div></div></div>
   <div class="opts nopts">${shuffle(opts).map((o,i)=>`<button class="opt" data-k="${o[0]}"><small>${i+1}</small>${lab(o)}</button>`).join("")}</div><div class="foot" id="foot"></div>`;
@@ -1259,7 +1261,7 @@ function pickKanji(btn){
   else{sfx("bad");btn.classList.add("bad");streak=0;wrong.push([k[0],kMean(k)]);rc.classList.add("bad");const st=document.getElementById("st");st.classList.remove("hot");st.querySelector("b").textContent="×0";
     document.getElementById("foot").innerHTML=`<button class="btn in" id="next">${T("next")}</button>`;document.getElementById("next").onclick=next}
   const lv=document.querySelector(".rcard .vlv");if(lv)lv.remove();
-  document.getElementById("rt").innerHTML=`<b><span class="kf">${k[0]}</span> · ${kMean(k)}</b><span class="kf">${k[4]}</span><span><span class="kf">${k[5]}</span> = <span class="kf">${k[6]}</span> (${k[7]}) · ${kExM(k)}</span>`;
+  document.getElementById("rt").innerHTML=`<b><span class="kf kj">${k[0]}</span> · ${kMean(k)}</b><span class="kf kj">${k[4]}</span><span><span class="kf kj">${k[5]}</span> = <span class="kf kj">${k[6]}</span> (${k[7]}) · ${kExM(k)}</span>`;
 }
 const isSent=x=>x[0].includes("。");
 const vocPool=()=>{const all=script==="hira"?READ_H.filter(x=>!hasKata(x[0])):script==="kata"?READ_K:READ_H.concat(READ_K);return all.filter(x=>!isSent(x)&&!VDROP.has(x[0]))};
@@ -1487,7 +1489,7 @@ function end(){
   const pct=Math.round(score/queue.length*100);
   app.innerHTML=`${topBar()}<div class="hero end"><div class="ring"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="44" pathLength="100"/><circle class="fg" id="fg" cx="50" cy="50" r="44" pathLength="100" style="stroke-dashoffset:100"/></svg><div class="c"><b id="big">0</b><span>${T("of")(queue.length)}</span></div></div>
   <h2>${pct>=90?T("great"):pct>=60?T("good"):T("keep")}</h2><p>${T("stats")(pct,best)}</p>
-  ${wrong.length?`<div class="miss">${wrong.map(w=>[...w[0]].length>6?`<span class="ml"><b class="kf">${w[0]}</b><i>${w[1]}</i></span>`:`<span><b class="kf">${w[0]}</b>${w[1]}</span>`).join("")}</div>`:`<p style="margin-top:12px">${T("flawless")}</p>`}
+  ${wrong.length?`<div class="miss${order==="kan"?" kj":""}">${wrong.map(w=>[...w[0]].length>6?`<span class="ml"><b class="kf">${w[0]}</b><i>${w[1]}</i></span>`:`<span><b class="kf">${w[0]}</b>${w[1]}</span>`).join("")}</div>`:`<p style="margin-top:12px">${T("flawless")}</p>`}
 </div>
   <div class="foot2"><button class="btn" id="again">${T("again")}</button><button class="link" id="menu">${T("menu")}</button></div>`;
   sfx("end");track("quiz_finish",{script,score,total:queue.length,pct,mode,order});
